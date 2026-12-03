@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>CRITICAL_SYSTEM_DUMP</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      width: 100%; height: 100%; overflow: hidden;
+      background-color: #0044CC;
+      color: #E0F0FF;
+      font-family: "Courier New", monospace;
+      font-size: 13px; line-height: 1.4;
+      text-align: left; direction: ltr;
+      padding: 15px; word-break: break-all;
+    }
+    .header-err {
+      background: #ffffff; color: #0044CC; font-weight: bold;
+      padding: 4px 8px; display: inline-block; margin-bottom: 10px; font-size: 15px;
+    }
+    #alertBox {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: #002288;
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      padding: 18px 22px;
+      text-align: center;
+      font-family: system-ui, sans-serif;
+      box-shadow: 0 0 30px rgba(0,0,0,0.7);
+      z-index: 999999;
+      width: 85%;
+      max-width: 320px;
+    }
+    #alertBox button {
+      margin-top: 12px;
+      background: #ffffff;
+      color: #0044CC;
+      border: none;
+      padding: 10px 20px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-err">CRITICAL_SYSTEM_DUMP // ERR_0x000F9A</div>
+  <div id="glitchCode"></div>
+
+  <!-- رسالة تخلي المستخدم يلمس الشاشة لتفعيل الصوت والـ Fullscreen -->
+  <div id="alertBox" onclick="triggerExtras()">
+    <strong>⚠️ ERREUR SYSTÈME CRITIQUE</strong>
+    <p style="font-size: 13px; margin-top: 6px;">Mémoire corrompue (0x000F9A). Touchez pour arrêter le vidage.</p>
+    <button type="button">ARRÊTER MAINTENANT</button>
+  </div>
+
+  <script>
+    const chars = "0123456789ABCDEF#@$%&*!?/\\[]{}<>^~_+-=X9Z0ERR_SYS_DUMP";
+    const codeContainer = document.getElementById('glitchCode');
+    setInterval(function() {
+      let line = ["[FATAL] ", "0x7FF", "MEM_ERR: ", "DUMP>> ", "SYS_FAIL ", "0x000"][Math.floor(Math.random() * 6)];
+      for (let i = 0; i < 45; i++) {
+        line += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const p = document.createElement("div");
+      p.textContent = line;
+      codeContainer.appendChild(p);
+      if (codeContainer.childNodes.length > 38) {
+        codeContainer.removeChild(codeContainer.firstChild);
+      }
+    }, 45);
+
+    let started = false;
+    function triggerExtras() {
+      document.getElementById('alertBox').style.display = 'none';
+      if (started) return;
+      started = true;
+
+      // Fullscreen (Android)
+      try {
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) elem.requestFullscreen();
+        else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+      } catch (e) {}
+
+      // الصوت القوي
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        
+        // تشغيل صوت قصير لفتح قناة الصوت في iOS
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioCtx.destination);
+        source.start(0);
+
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(950, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+        let high = true;
+        setInterval(function() {
+          osc.frequency.setValueAtTime(high ? 1350 : 750, audioCtx.currentTime);
+          high = !high;
+        }, 140);
+      } catch (e) {}
+
+      // اهتزاز (Android)
+      if (navigator.vibrate) {
+        navigator.vibrate([500, 100, 500, 100, 1000, 100, 500]);
+      }
+    }
+
+    window.addEventListener('touchstart', triggerExtras);
+    window.addEventListener('click', triggerExtras);
+  </script>
+</body>
+</html>
